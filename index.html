@@ -1,0 +1,319 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>A Special Surprise for You!</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700&family=Poppins:wght@300;400&display=swap');
+
+        :root {
+            --bg-color: #1a0a1f;
+            --primary-color: #e491e4;
+            --secondary-color: #f0f0f0;
+            --card-bg: rgba(255, 255, 255, 0.05);
+        }
+
+        body {
+            font-family: 'Poppins', sans-serif;
+            background-color: var(--bg-color);
+            color: var(--secondary-color);
+            margin: 0;
+            padding: 0;
+            overflow: hidden; /* Hide scrollbars until unfolded */
+        }
+
+        .unfold-container {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: var(--bg-color);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 100;
+            transition: opacity 1s ease-in-out;
+        }
+
+        .unfold-button {
+            padding: 1.5rem 3rem;
+            font-size: 1.5rem;
+            font-family: 'Playfair Display', serif;
+            color: var(--bg-color);
+            background-color: var(--primary-color);
+            border: none;
+            border-radius: 50px;
+            cursor: pointer;
+            box-shadow: 0 0 20px var(--primary-color);
+            transition: transform 0.3s, box-shadow 0.3s;
+        }
+
+        .unfold-button:hover {
+            transform: scale(1.1);
+            box-shadow: 0 0 30px var(--primary-color);
+        }
+
+        .main-content {
+            display: none;
+            padding: 2rem;
+            max-width: 900px;
+            margin: auto;
+            text-align: center;
+        }
+
+        .header h1 {
+            font-family: 'Playfair Display', serif;
+            font-size: 4rem;
+            color: var(--primary-color);
+            margin-bottom: 0.5rem;
+            animation: fadeInDown 1s ease-out;
+        }
+
+        .header p {
+            font-size: 1.2rem;
+            animation: fadeInUp 1s ease-out 0.5s;
+        }
+
+        .timeline {
+            margin-top: 4rem;
+            position: relative;
+        }
+        
+        .timeline::before {
+            content: '';
+            position: absolute;
+            left: 50%;
+            top: 0;
+            bottom: 0;
+            width: 2px;
+            background-color: var(--primary-color);
+            transform: translateX(-50%);
+        }
+
+        .timeline-item {
+            padding: 2rem;
+            margin-bottom: 2rem;
+            position: relative;
+            width: 40%;
+            animation: popIn 0.8s ease-out forwards;
+            opacity: 0;
+        }
+
+        .timeline-item:nth-child(odd) {
+            left: 0;
+        }
+
+        .timeline-item:nth-child(even) {
+            left: 50%;
+        }
+        
+        .timeline-item::after {
+            content: '';
+            position: absolute;
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            background-color: var(--primary-color);
+            top: 2rem;
+            z-index: 1;
+        }
+
+        .timeline-item:nth-child(odd)::after {
+            right: -40px;
+        }
+
+        .timeline-item:nth-child(even)::after {
+            left: -40px;
+        }
+        
+        .timeline-content {
+            background: var(--card-bg);
+            padding: 1.5rem;
+            border-radius: 15px;
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(228, 145, 228, 0.2);
+        }
+
+        .timeline-content img {
+            max-width: 100%;
+            border-radius: 10px;
+            margin-bottom: 1rem;
+        }
+
+        .timeline-content h3 {
+            font-family: 'Playfair Display', serif;
+            font-size: 1.8rem;
+            color: var(--primary-color);
+        }
+
+        .letter-button {
+            margin-top: 3rem;
+            padding: 1rem 2.5rem;
+            font-size: 1.2rem;
+            background: transparent;
+            color: var(--primary-color);
+            border: 2px solid var(--primary-color);
+            border-radius: 50px;
+            cursor: pointer;
+            transition: background 0.3s, color 0.3s;
+        }
+
+        .letter-button:hover {
+            background: var(--primary-color);
+            color: var(--bg-color);
+        }
+        
+        .letter-modal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.85);
+            display: none;
+            justify-content: center;
+            align-items: center;
+            z-index: 200;
+        }
+
+        .letter-content {
+            background: var(--bg-color);
+            padding: 3rem;
+            border-radius: 10px;
+            max-width: 600px;
+            text-align: left;
+            position: relative;
+            line-height: 1.8;
+            font-family: 'Poppins', serif;
+            border: 1px solid var(--primary-color);
+        }
+        
+        .close-btn {
+            position: absolute;
+            top: 15px;
+            right: 20px;
+            font-size: 2rem;
+            cursor: pointer;
+        }
+
+        @keyframes fadeInDown { from { opacity: 0; transform: translateY(-30px); } to { opacity: 1; transform: translateY(0); } }
+        @keyframes fadeInUp { from { opacity: 0; transform: translateY(30px); } to { opacity: 1; transform: translateY(0); } }
+        @keyframes popIn { from { opacity: 0; transform: scale(0.5); } to { opacity: 1; transform: scale(1); } }
+        
+        /* Responsive Design for smaller screens */
+        @media (max-width: 768px) {
+            .timeline::before { left: 20px; }
+            .timeline-item { width: 80%; left: 10% !important; }
+            .timeline-item::after { left: -10px !important; }
+        }
+
+    </style>
+</head>
+<body>
+
+    <audio id="bg-music" src="https://www.soundhelix.com/examples/mp3/SoundHelix-Song-2.mp3" loop></audio>
+
+    <div class="unfold-container" id="unfold-container">
+        <button class="unfold-button" id="unfold-btn">Click to Unfold Your Surprise</button>
+    </div>
+
+    <div class="main-content" id="main-content">
+        <header class="header">
+            <!-- Yahan naam badalna hai -->
+            <h1>Happy Birthday, My Sunshine!</h1>
+            <p>Welcome to a little world I created just for you. A journey through our beautiful moments.</p>
+        </header>
+
+        <section class="timeline">
+            <!-- Pehla Memory Item -->
+            <div class="timeline-item" style="animation-delay: 0.5s;">
+                <div class="timeline-content">
+                    <!-- Yahan pehli photo ki link daalni hai -->
+                    <img src="<a href="https://ibb.co/x81nKm2f"><img src="https://i.ibb.co/0VC0pBnF/IMG-20260204-WA0038.jpg" alt="IMG-20260204-WA0038" border="0"></a>"
+                    <h3>The Day We Met</h3>
+                    <p>Remember this day? This is where our beautiful story day. I knew from this moment that you were special.</p>
+                </div>
+            </div>
+
+            <!-- Dusra Memory Item -->
+            <div class="timeline-item" style="animation-delay: 1s;">
+                <div class="timeline-content">
+                    <!-- Yahan dusri photo ki link daalni hai -->
+                    <img src="<a href="https://ibb.co/wZpJrFbT"><img src="https://i.ibb.co/Fk8sqLf9/IMG-20260204-WA0034.jpg" alt="IMG-20260204-WA0034" border="0"></a>"
+                    <h3>Our Favorite Adventure</h3>
+                    <p>That  was magical, just like you. Every single moment spent with you becomes a cherished memory.</p>
+                </div>
+            </div>
+            
+            <!-- Teesra Memory Item -->
+            <div class="timeline-item" style="animation-delay: 1.5s;">
+                <div class="timeline-content">
+                    <!-- Yahan teesri photo ki link daalni hai -->
+                    <img src="<a href="https://ibb.co/PzGDk6yb"><img src="https://i.ibb.co/G3QHm5D1/IMG-20260204-WA0032.jpg" alt="IMG-20260204-WA0032" border="0"></a>"
+                    <h3>Just Being Us</h3>
+                    <p>I love our silly moments the most. Thank you for filling my life with so much laughter and happiness.</p>
+                </div>
+            </div>
+        </section>
+
+        <button class="letter-button" id="open-letter-btn">Read My Letter for You</button>
+    </div>
+
+    <div class="letter-modal" id="letter-modal">
+        <div class="letter-content">
+            <span class="close-btn" id="close-letter-btn">&times;</span>
+            <h2>To The One Who Has My Heart,</h2>
+            <p>
+                <!-- Yahan apna personal letter likhna hai -->
+                Happy Birthday! Words can't fully express how much you mean to me. You are my best friend, my partner in crime, and the love of my life. I hope this little surprise brings a smile to your face.
+                <br><br>
+                Today is all about celebrating you. I wish you all the happiness, success, and love in the world.
+                <br><br>
+                With all my love,<br>
+                <!-- Yahan apna naam likhna hai -->
+                [Your PRANAV ]
+            </p>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const unfoldBtn = document.getElementById('unfold-btn');
+            const unfoldContainer = document.getElementById('unfold-container');
+            const mainContent = document.getElementById('main-content');
+            const music = document.getElementById('bg-music');
+            const openLetterBtn = document.getElementById('open-letter-btn');
+            const letterModal = document.getElementById('letter-modal');
+            const closeLetterBtn = document.getElementById('close-letter-btn');
+
+            unfoldBtn.addEventListener('click', () => {
+                // Play music and unfold
+                music.play().catch(e => console.error("Autoplay was blocked"));
+                unfoldContainer.style.opacity = '0';
+                setTimeout(() => {
+                    unfoldContainer.style.display = 'none';
+                    mainContent.style.display = 'block';
+                    document.body.style.overflow = 'auto'; // Allow scrolling
+                }, 1000);
+            });
+
+            openLetterBtn.addEventListener('click', () => {
+                letterModal.style.display = 'flex';
+            });
+            
+            closeLetterBtn.addEventListener('click', () => {
+                letterModal.style.display = 'none';
+            });
+            
+            letterModal.addEventListener('click', (e) => {
+                if (e.target === letterModal) {
+                    letterModal.style.display = 'none';
+                }
+            });
+        });
+    </script>
+
+</body>
+</html>
